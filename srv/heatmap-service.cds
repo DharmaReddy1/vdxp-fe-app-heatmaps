@@ -18,7 +18,7 @@ service HeatmapService @(path: '/heatmap') {
             else concat('https://confluence.jnj.com/spaces/VBPO/pages/1036796221/', ricefw)
         end as ricefwUrl : String(512),
         case
-            when epicJiraId = 'JGHJ-53886' then 'https://jnj.sharepoint.com/teams/IMTranscend-15-OperateState/Shared%20Documents/Forms/AllItems.aspx?id=%2Fteams%2FIMTranscend%2D15%2DOperateState%2FShared%20Documents%2F02%2E0%5FApplication%20and%20Platform%20Support%2FApplication%20Support%2FIBM%20Know'
+            when epicJiraId = 'JGHJ-53886' then 'https://jnj.sharepoint.com/teams/IMTranscend-15-OperateState/Shared%20Documents/Forms/AllItems.aspx?FolderCTID=0x012000F2D0E9568CD4EF41AE5CF17D80338B2B&id=%2Fteams%2FIMTranscend%2D15%2DOperateState%2FShared%20Documents%2F02%2E0%5FApplication%20and%20Platform%20Support%2FApplication%20Support%2FIBM%20Knowledge%20Transition%2FVirtual%20Academy%2F12%2E%20IBM%5FAMS%5FKnowledge%5FTransfer%5FR2%2E2%2F04%20%2D%20E2E%20TPO%20KT%20Sessions%2F04%20%2D%20Make%2F20260923%20%2D%20MAKE%2DQM%2D3'
             else null
         end as ktSessionUrl : String(1024),
     } actions {
