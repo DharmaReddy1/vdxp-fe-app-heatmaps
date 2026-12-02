@@ -66,6 +66,7 @@ entity Risk : cuid, managed {
     fdOwnerNameKtPoc    : String(150);
     release             : String(20);
     objectType          : String(100);
+    amsTeam             : String(150);
     ktSessionId         : String(100);
     ktDate              : Date;
     criticalityScore    : Integer;
@@ -85,7 +86,12 @@ entity Risk : cuid, managed {
     weakestLinkCap       : String(5);
     readinessBand        : String(20);
     heatMapStatus        : String(50);
+    defectNumber         : String(255);
+    defectFoundWhere     : String(1000);
+    amsAwarenessSource   : String(1000);
     action               : String(1000);
+    longTermMitigation   : String(2000);
+    trackerKey           : String(255);
     projectOwner         : String(150);
     gapStatus            : String(30);
     amsScorer            : String(150);

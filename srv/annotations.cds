@@ -48,6 +48,12 @@ annotate service.Risk with {
     fdOwnerNameKtPoc      @title: 'FD Owner Name / KT POC';
     release               @title: 'Release';
     objectType            @title: 'Object Type';
+    amsTeam               @title: 'AMS Team';
+    defectNumber          @title: 'Defect #';
+    defectFoundWhere      @title: 'Where was Defect found?';
+    amsAwarenessSource    @title: 'How did AMS team become aware?';
+    longTermMitigation    @title: 'Mitigation (Long Term / After go-live)';
+    trackerKey            @title: 'Tracker Key';
     ktSessionId           @title: 'KT Session ID';
     ktDate                @title: 'KT Date';
     criticalityScore      @title: 'Criticality (1–5)';
@@ -261,6 +267,8 @@ annotate service.Risk with @(
                 { Value: fdOwnerNameKtPoc },
                 { Value: release },
                 { Value: objectType },
+                { Value: amsTeam },
+                { Value: trackerKey },
                 { $Type: 'UI.DataFieldWithUrl', Value: ktSessionId, Url: ktSessionUrl },
                 { Value: ktDate }
             ]
@@ -291,7 +299,11 @@ annotate service.Risk with @(
             Label: 'Project Tracking',
             Data: [
                 { Value: description },
+                { Value: defectNumber },
+                { Value: defectFoundWhere },
+                { Value: amsAwarenessSource },
                 { Value: action },
+                { Value: longTermMitigation },
                 { Value: projectOwner },
                 { Value: dueDate },
                 { Value: gapStatus },

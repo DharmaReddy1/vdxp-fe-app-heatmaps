@@ -46,6 +46,8 @@ The OData service is available at <http://localhost:4004/heatmap/>. Keep the ter
 
 At local server startup, the existing risks, actions, mitigations, workstreams, and upload history are replaced transactionally with the Tracker data in `srv/data/BOOK.xlsx`. Blank template rows are excluded. The import runs once per server start; page refreshes and navigation only read the loaded data. Local edits last until the next server restart. Production does not run this replacement.
 
+The bundled workbook is `RICEF_Readiness_Heatmap_Tracker R2.2 and R3.1 (1).xlsx`, containing 276 Tracker records: 200 for R2.2 and 76 for R3.1. The importer also retains AMS Team, Defect #, defect discovery details, AMS awareness source, long-term mitigation, and the Tracker Key. The workbook's short-term mitigation column maps to the existing Action field.
+
 - The root `app/` folder contains the launchpad and the two UI5 applications.
 - The CAP service and data model are in `srv/` and `db/`.
 - Local development uses the project's development configuration. Production database and authentication settings are separate.

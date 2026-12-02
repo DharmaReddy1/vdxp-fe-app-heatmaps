@@ -5,7 +5,7 @@
 This repository contains a SAP Cloud Application Programming Model (CAP) service and two SAPUI5 applications for managing and analyzing risks:
 
 - Risk Heatmap Dashboard: custom UI5 dashboard with KPI summaries, filters, a Risk Band × Readiness Band heatmap, risk distribution, and navigation to risk details.
-- Risk List: SAP Fiori elements list/object pages for the RICEF operational readiness tracker, including the 46-column Excel Tracker import.
+- Risk List: SAP Fiori elements list/object pages for the RICEF operational readiness tracker, including the 52-column R2.2/R3.1 Excel Tracker import.
 
 The local application shell resembles a Fiori Launchpad. It is a development sandbox, not the production SAP Build Work Zone/Launchpad runtime and not an authentication boundary.
 
