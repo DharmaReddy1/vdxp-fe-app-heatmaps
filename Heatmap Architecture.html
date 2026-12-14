@@ -1,0 +1,120 @@
+@ -0,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RICEFW Risk Heatmap | Architecture</title>
+<style>
+  :root { color-scheme: light; --navy:#112842; --muted:#425970; --teal:#08675f; --line:#c8d7e1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#edf3f7; color:var(--navy); font: 16px/1.5 "Segoe UI",Arial,sans-serif; }
+  main { max-width:1030px; margin:auto; padding:24px; }
+  section { background:white; border:1px solid var(--line); padding:34px; margin-bottom:20px; border-radius:14px; }
+  h1,h2,h3,p { margin:0 0 12px; }
+  h1 { font-size:clamp(1.8rem,4vw,2.7rem); line-height:1.13; }
+  h2 { font-size:1.65rem; line-height:1.2; }
+  h3 { font-size:1.07rem; margin-top:16px; }
+  p,li,td { color:var(--muted); }
+  strong { color:var(--navy); }
+  .subtitle { color:var(--teal); font-weight:650; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .node { padding:12px 16px; border:1px solid var(--line); border-radius:9px; background:#f2f7fb; }
+  .node p { margin:4px 0 0; }
+  .flow { margin:20px 0; }
+  .flow > .node { text-align:center; }
+  .service { background:#e6f4f0; border-color:#9fc9c0; }
+  .arrow { text-align:center; color:var(--teal); padding:4px; font-size:.86rem; font-weight:650; }
+  .callout { border-left:4px solid var(--teal); padding:9px 14px; margin:14px 0 0; background:#edf7f4; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th,td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eaf2f7; }
+  ol { margin:6px 0 14px; padding-left:24px; }
+  li { padding:2px 0; }
+  code { overflow-wrap:anywhere; }
+  .sources { font-size:.84rem; }
+  @media(max-width:620px) { main { padding:8px; } section { padding:18px; } .split { grid-template-columns:1fr; } }
+  @page { size:A4; margin:13mm; }
+  @media print {
+    body { background:white; font-size:11pt; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    main { padding:0; }
+    section { border:0; border-radius:0; margin:0; padding:0; break-after:page; }
+    section:last-child { break-after:auto; }
+    table,.node,.callout { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<section aria-labelledby="overview">
+  <p class="subtitle">Architecture and client demo guide</p>
+  <h1 id="overview">RICEFW Risk Heatmap</h1>
+  <p>The application turns an Excel readiness tracker into a dashboard for release review and a detailed list for following up on individual SAP objects.</p>
+  <div class="flow" role="group" aria-label="Application architecture from browser through the service to the database">
+    <div class="node"><strong>Release or support team</strong><p>Opens the dashboard or list in a browser</p></div>
+    <div class="arrow">↓ Opens an application</div>
+    <div class="split">
+      <div class="node"><strong>Risk Heatmap Dashboard · SAPUI5</strong><p>Shows the type-by-priority matrix, response-status KPIs, filters, and Excel import.</p></div>
+      <div class="node"><strong>Risk List · SAP Fiori elements</strong><p>Shows searchable records and detail pages for scoring, project tracking, mitigations, and actions.</p></div>
+    </div>
+    <div class="arrow">↕ OData V4 requests and responses at /heatmap/</div>
+    <div class="node service"><strong>Heatmap Service · SAP CAP on Node.js</strong><p>Processes workbook uploads, calculates readiness fields, and exposes records and summary data to both screens.</p></div>
+    <div class="arrow">↕ Reads and writes through the CAP data model</div>
+    <div class="node"><strong>Database</strong><p>Stores tracker records, workstreams, mitigation plans, actions, and upload batches.</p></div>
+  </div>
+  <h3>From overview to follow-up</h3>
+  <p>Select a release and click a populated heatmap cell. Open a matching record to see its scoring and related follow-up. Both screens use the same CAP service and underlying records.</p>
+  <p class="callout"><strong>What a cell means</strong><br>Each cell counts records at the intersection of a RICEFW type and a tracker priority. For example, the bundled workbook contains 22 records in <strong>R2.2 → Interface → Critical</strong>.</p>
+  <h3>What RICEFW means</h3>
+  <p>Reports, Interfaces, Conversions, Enhancements, Forms, and Workflows.</p>
+</section>
+<section aria-labelledby="data">
+  <h2 id="data">How tracker data becomes a decision</h2>
+  <ol>
+    <li><strong>Import.</strong> The user uploads the Excel workbook. The CAP service parses the Tracker sheet and maps its columns to application fields.</li>
+    <li><strong>Score.</strong> The service derives risk, tier, readiness, and response status from the available scoring inputs. It also derives a project response due date from the AMS scoring date when supplied.</li>
+    <li><strong>Store.</strong> The service saves records and applicable follow-up entries. The upload batch records the import result and row counts. An import can complete with row errors.</li>
+    <li><strong>Review.</strong> The dashboard reads summary and record data. The Risk List uses the same service for record details and draft-based editing.</li>
+  </ol>
+  <div class="split">
+    <div class="node"><strong>Risk score = criticality × complexity</strong><p>Critical ≥20, High 15–19, Moderate 8–14, Low &lt;8. Tier 1 applies from 15 or with the Tier 1 override when a score exists. Tier 2 starts at 8 and Tier 3 covers lower scores.</p></div>
+    <div class="node"><strong>Readiness = average of six pillars</strong><p>Monitoring, exception handling, supportability, knowledge readiness, prevention and recovery, and security and access. High readiness requires a rounded average of at least 4 and every pillar above 2. Below 3 is Low. Other results are Medium.</p></div>
+  </div>
+  <h3>Heat Map Status rule</h3>
+  <table aria-label="Response status by risk band and readiness">
+    <thead><tr><th scope="col">Risk band</th><th scope="col">Low readiness</th><th scope="col">Medium readiness</th><th scope="col">High readiness</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Critical / High</th><td>Immediate Action</td><td>Mitigation Required</td><td>Controlled</td></tr>
+      <tr><th scope="row">Moderate</th><td>Mitigation Required</td><td>Monitor</td><td>Controlled</td></tr>
+      <tr><th scope="row">Low</th><td>Monitor</td><td>Controlled</td><td>Controlled</td></tr>
+    </tbody>
+  </table>
+  <p class="callout"><strong>How the two views fit together</strong><br>The matrix groups records using the tracker’s <strong>Priority</strong> field. The response cards count each calculated <strong>Heat Map Status</strong> across the dataset. A record can appear in the Critical priority column and have a Controlled response status.</p>
+  <h3>Core data relationships</h3>
+  <p>A <strong>Risk</strong> represents a tracker record. It can reference one <strong>Workstream</strong> and one <strong>Upload Batch</strong>, and can have multiple <strong>Mitigation Plans</strong> and <strong>Action Tracker</strong> entries.</p>
+</section>
+<section aria-labelledby="deployment">
+  <h2 id="deployment">Deployment and demo walkthrough</h2>
+  <table aria-label="Local and cloud architecture">
+    <thead><tr><th scope="col">Local demo</th><th scope="col">Documented SAP BTP setup</th></tr></thead>
+    <tbody><tr>
+      <td>Browser → Fiori sandbox → CAP → SQLite. The sandbox configuration provides the two launchpad tiles. Local startup reloads the bundled workbook, so edits last until the next server restart.</td>
+      <td>Browser → Application Router → CAP service on Cloud Foundry → SAP HANA Cloud (HDI container). The router serves the UI and forwards service requests. XSUAA provides application authentication.</td>
+    </tr></tbody>
+  </table>
+  <p class="callout"><strong>Deployment status</strong><br>The project guide records a trial deployment. Work Zone is an optional entry point, and its embedded launch still needs verification. Production role enforcement and operational readiness also need verification. The checked-in XSUAA descriptor defines no application-specific role templates.</p>
+  <h3>Three-minute talk track</h3>
+  <ol>
+    <li><strong>Start on the dashboard.</strong> “We bring the readiness tracker into one place. The matrix shows where objects are concentrated, and the cards show which records need follow-up.”</li>
+    <li><strong>Choose R2.2 and click Interface × Critical.</strong> “The bundled tracker has 22 records in this combination. I can click through to the matching records while the cards keep their overall totals.”</li>
+    <li><strong>Open a record.</strong> “Here we can see the risk and readiness inputs, the resulting response status, and any recorded mitigations or actions.”</li>
+    <li><strong>Return to the dashboard.</strong> “The list and the dashboard read from the same service. When a new tracker is available, the Excel import brings its records into that shared dataset.”</li>
+  </ol>
+  <h3>Run the local demo</h3>
+  <p>From the repository root, run <code>npm install</code> and <code>npm run setup:ui5</code> for first-time setup. Then run <code>npm start</code> and open <code>http://localhost:4004</code>. The bundled tracker has 276 records across releases R2.2 and R3.1.</p>
+  <h3>Source references</h3>
+  <p class="sources">Fiori sandbox configuration and UI manifests for navigation, <code>srv/heatmap-service.cds</code> and <code>srv/heatmap-service.js</code> for the API and scoring, <code>db/schema.cds</code> for relationships, and <code>DEPLOYMENT_GUIDE.md</code> and <code>package.json</code> for runtime and deployment.</p>
+</section>
+</main>
+</body>
+</html>

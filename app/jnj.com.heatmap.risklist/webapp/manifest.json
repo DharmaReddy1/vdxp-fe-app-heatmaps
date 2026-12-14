@@ -141,23 +141,6 @@
 											"visible": false,
 											"enabled": false
 										}
-									},
-									"columns": {
-										"RICEFWIdentifier": {
-											"header": "RICEFW / WRICEF Name",
-											"template": "jnj.com.heatmap.risklist.ext.fragment.RICEFWIdentifier",
-											"properties": [
-												"ricefw",
-												"ricefwUrl",
-												"wricefName"
-											],
-											"width": "24rem",
-											"importance": "High",
-											"position": {
-												"placement": "Before",
-												"anchor": "DataField::epicJiraId"
-											}
-										}
 									}
 								}
 							}

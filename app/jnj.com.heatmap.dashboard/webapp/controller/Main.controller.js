@@ -302,6 +302,10 @@ sap.ui.define([
 		_onHeatmapCellClick: function (sRow, sCol, sMode) {
 			var ricefwType = sMode === "ricefwType" ? sRow : sCol;
 			var priority = sMode === "ricefwType" ? sCol : sRow;
+			if (!this._heatmapSelection) {
+				this._heatmapDistributionBaseFilters = Object.assign({}, this._activeFilters);
+			}
+			this._heatmapSelection = { ricefwType: ricefwType, priority: priority };
 			this._activeFilters.ricefwType = ricefwType === "(blank)" ? null : ricefwType;
 			delete this._activeFilters.riskCategory;
 			this._activeFilters.priority = priority === "(blank)" ? null : priority;
@@ -436,11 +440,30 @@ sap.ui.define([
 		_filterRicefRecords: function () {
 			var query = (this._ricefSearch || "").trim().toLowerCase();
 			var records = (this._ricefRecords || []).filter(function (risk) {
-				return !query || [risk.ricefw, risk.riskId, risk.ricefId, risk.wricefName, risk.riskTitle, risk.processFunction, risk.process, risk.scrumTeam, risk.release]
+				var matchesQuery = !query || [risk.ricefw, risk.riskId, risk.ricefId, risk.wricefName, risk.riskTitle, risk.processFunction, risk.process, risk.scrumTeam, risk.release]
 					.join(" ").toLowerCase().includes(query);
-			});
+				var matchesCriticality = !this._selectedRiskCriticality ||
+					_displayPriority(risk) === this._selectedRiskCriticality;
+				return matchesQuery && matchesCriticality;
+			}.bind(this));
 			this.getView().getModel("dashboard").setProperty("/ricefRecordCount", records.length);
-			this._renderInvestigationQueue(records.slice(0, 5));
+			this._renderInvestigationQueue(records.slice(0, 6));
+		},
+
+		onDonutSelectData: function (oEvent) {
+			var aSelection = oEvent.getParameter("data") || [];
+			var oSelectedDatum = aSelection[0] && aSelection[0].data;
+			var sCriticality = oSelectedDatum &&
+				(oSelectedDatum.Criticality || oSelectedDatum.criticality);
+			if (!sCriticality) { return; }
+
+			this._selectedRiskCriticality = sCriticality;
+			this._filterRicefRecords();
+		},
+
+		onDonutDeselectData: function () {
+			this._selectedRiskCriticality = "";
+			this._filterRicefRecords();
 		},
 
 		_renderInvestigationQueue: function (aRisks) {
@@ -472,7 +495,9 @@ sap.ui.define([
 					}
 
 					var oList = oModel.bindList("/Risk");
-					var aFilters = this._buildODataFilters();
+					var aFilters = this._buildODataFilters(
+						this._heatmapSelection ? this._heatmapDistributionBaseFilters : this._activeFilters
+					);
 
 					if (aFilters.length) {
 						oList.filter(aFilters);
@@ -720,6 +745,8 @@ sap.ui.define([
 
 		// ─── Filter handling ──────────────────────────────────────────────────
 		onFilterChange: function () {
+			this._heatmapSelection = null;
+			this._heatmapDistributionBaseFilters = null;
 			this._activeFilters = {
 				tier: this.byId("tierFilter") ? this.byId("tierFilter").getSelectedKey() : "",
 				country:      this.byId("countryFilter")      ? this.byId("countryFilter").getSelectedKey()      : "",
@@ -746,9 +773,9 @@ sap.ui.define([
 			}
 		},
 
-		_buildODataFilters: function () {
+		_buildODataFilters: function (f) {
 			var aFilters = [];
-			var f = this._activeFilters || {};
+			f = f || this._activeFilters || {};
 			if (f.country)      { aFilters.push(new Filter("country",      FilterOperator.EQ, f.country)); }
 			if (f.process)      { aFilters.push(new Filter("process",      FilterOperator.EQ, f.process)); }
 			if (f.complexity)   { aFilters.push(new Filter("complexity",   FilterOperator.EQ, f.complexity)); }
@@ -764,6 +791,8 @@ sap.ui.define([
 				if (oCtrl) { oCtrl.setSelectedKey(""); }
 			}.bind(this));
 			this._activeFilters = {};
+			this._heatmapSelection = null;
+			this._heatmapDistributionBaseFilters = null;
 			this._updateFilterBadge();
 			this._loadHeatmap();
 			this._loadTopRisks();

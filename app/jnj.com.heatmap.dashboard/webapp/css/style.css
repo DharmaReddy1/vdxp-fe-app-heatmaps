@@ -264,8 +264,19 @@ html, body {
 
 /* ─── Heatmap Panel ──────────────────────────────────────────────── */
 .heatmapFullPanel {
-    width: 100%;
+    width: auto;
+    flex: 1 1 68%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.heatmapDistributionRow {
+    display: flex;
+    gap: 0.875rem;
     margin-bottom: 1rem;
+}
+.distributionPanel {
+    flex: 0 1 32%;
+    min-width: 280px;
     box-sizing: border-box;
 }
 
@@ -511,12 +522,14 @@ html, body {
 .ricefCriticality[data-criticality="Normal"] { background: #43A047; color: #fff; }
 
 /* ─── Donut Legend ───────────────────────────────────────────────── */
-.donutLegend { margin-top: 0.5rem; }
+.donutLegend { margin-top: 0; transform: translateY(-1rem); }
 .donutLegendRow {
     display: flex;
     align-items: center;
     padding: 3px 0;
     gap: 4px;
+    width: 100%;
+    white-space: nowrap;
 }
 .donutDot {
     font-size: 0.8rem !important;
@@ -534,10 +547,11 @@ html, body {
 .donutLegendLabel {
     font-size: 0.78rem !important;
     color: #374151 !important;
-    flex: 1;
+    flex: 1 0 auto;
+    white-space: nowrap;
 }
-.donutLegendCount { font-size: 0.78rem !important; font-weight: 600 !important; color: #111827 !important; }
-.donutLegendPct   { font-size: 0.72rem !important; color: #9CA3AF !important; min-width: 36px; text-align: right; }
+.donutLegendCount { font-size: 0.78rem !important; font-weight: 600 !important; color: #111827 !important; flex-shrink: 0; }
+.donutLegendPct   { font-size: 0.72rem !important; color: #9CA3AF !important; min-width: 36px; text-align: right; flex-shrink: 0; }
 
 /* ─── Complexity Bars ────────────────────────────────────────────── */
 .complexityBars { gap: 0.4rem; }
@@ -590,6 +604,20 @@ html, body {
     margin-bottom: 1rem;
 }
 .bottomPanel { flex: 1; min-width: 0; }
+.profileFullPanel {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+}
+.bottomPanelsRow .profileFullPanel { width: auto; margin-bottom: 0; }
+.profileSection { width: 100%; min-width: 0; }
+.tierProfileColumn { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #E5E7EB; }
+.profileFullPanel .panelTitle .sapMTitle { font-size: 1.15rem !important; }
+.profileFullPanel .complexityRow { gap: 0.75rem; margin-bottom: 0.65rem; }
+.profileFullPanel .complexityLabel { min-width: 5rem; font-size: 0.9rem; }
+.profileFullPanel .complexityBarWrap,
+.profileFullPanel .complexityBar { height: 18px; }
+.profileFullPanel .complexityCount { font-size: 0.9rem; min-width: 2rem; }
 
 /* ─── Misc ───────────────────────────────────────────────────────── */
 .infoIcon { color: #9CA3AF !important; font-size: 0.85rem !important; cursor: pointer; }
@@ -599,6 +627,10 @@ html, body {
 @media (max-width: 1280px) {
     .bottomPanelsRow { flex-wrap: wrap; }
     .bottomPanel { flex: 1 1 calc(50% - 0.44rem); }
+}
+@media (max-width: 1050px) {
+    .heatmapDistributionRow { flex-direction: column; }
+    .heatmapFullPanel, .distributionPanel { width: 100%; flex: 1 1 auto; min-width: 0; }
 }
 @media (max-width: 900px) {
     .filterBar { flex-wrap: wrap; }

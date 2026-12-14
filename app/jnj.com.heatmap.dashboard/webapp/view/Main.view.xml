@@ -164,6 +164,7 @@
 				</HBox>
 
 				<!-- ═══ HEATMAP PANEL ════════════════════════════════════════ -->
+				<HBox class="heatmapDistributionRow" alignItems="Stretch">
 				<VBox class="heatmapFullPanel panelCard">
 					<HBox alignItems="Center" justifyContent="SpaceBetween" class="panelHeader">
 						<HBox alignItems="Center">
@@ -210,6 +211,25 @@
 						<Text text="Tip: Click a cell to filter the panels below" class="legendHint"/>
 					</HBox>
 				</VBox>
+				<VBox class="distributionPanel panelCard">
+					<HBox alignItems="Center" class="panelHeader">
+						<core:Icon src="sap-icon://donutTitle" class="panelHeaderIcon"/>
+						<Title text="Risk Distribution" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
+					</HBox>
+					<HBox width="100%" height="259px" fitContainer="true" alignItems="Center">
+						<VBox width="62%">
+							<viz:VizFrame id="donutViz" vizType="donut" width="100%" height="240px" renderComplete=".onDonutRenderComplete" selectData=".onDonutSelectData" deselectData=".onDonutDeselectData">
+								<viz:dataset><vizData:FlattenedDataset data="{distribution>/items}">
+									<vizData:dimensions><vizData:DimensionDefinition name="Criticality" value="{distribution>criticality}"/></vizData:dimensions>
+									<vizData:measures><vizData:MeasureDefinition name="Count" value="{distribution>count}"/></vizData:measures>
+								</vizData:FlattenedDataset></viz:dataset>
+								<viz:feeds><vizFeeds:FeedItem uid="size" type="Measure" values="Count"/><vizFeeds:FeedItem uid="color" type="Dimension" values="Criticality"/></viz:feeds>
+							</viz:VizFrame>
+						</VBox>
+						<VBox id="donutLegend" width="38%" class="donutLegend sapUiTinyMarginBegin"/>
+					</HBox>
+				</VBox>
+				</HBox>
 
 				<!-- ═══ BOTTOM PANELS ROW ════════════════════════════════════ -->
 				<HBox class="bottomPanelsRow" alignItems="Stretch">
@@ -249,97 +269,22 @@
 						</List>
 					</VBox>
 
-					<!-- Risk Distribution -->
-					<VBox class="bottomPanel panelCard">
-						<HBox alignItems="Center" class="panelHeader">
-							<core:Icon src="sap-icon://donutTitle"
-								text="Risk Distribution"
-								level="H4"
-								class="panelTitle sapUiTinyMarginBegin"/>
-							<Title text="Risk Distribution" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
-						</HBox>
-						<HBox
-							width="100%"
-							height="259px"
-							fitContainer="true"
-							alignItems="Center">
-							<!-- Chart -->
-							<VBox width="65%">
-								<viz:VizFrame
-									id="donutViz"
-									vizType="donut"
-									width="100%"
-									height="220px"
-									renderComplete=".onDonutRenderComplete">
-
-									<viz:dataset>
-										<vizData:FlattenedDataset data="{distribution>/items}">
-											<vizData:dimensions>
-												<vizData:DimensionDefinition
-													name="Criticality"
-													value="{distribution>criticality}"/>
-											</vizData:dimensions>
-
-											<vizData:measures>
-												<vizData:MeasureDefinition
-													name="Count"
-													value="{distribution>count}"/>
-											</vizData:measures>
-										</vizData:FlattenedDataset>
-									</viz:dataset>
-
-									<viz:feeds>
-										<vizFeeds:FeedItem
-											uid="size"
-											type="Measure"
-											values="Count"/>
-
-										<vizFeeds:FeedItem
-											uid="color"
-											type="Dimension"
-											values="Criticality"/>
-									</viz:feeds>
-
-								</viz:VizFrame>
-							</VBox>
-
-							<!-- Details -->
-							<VBox
-								id="donutLegend"
-								width="35%"
-								class="sapUiTinyMarginBegin">
-							</VBox>
-
-						</HBox>
-
-					</VBox>
-
-					<!-- Top Risk Areas -->
-					<VBox class="bottomPanel panelCard">
-						<HBox alignItems="Center" justifyContent="SpaceBetween" class="panelHeader">
-							<HBox alignItems="Center">
-								<core:Icon src="sap-icon://status-negative" class="panelHeaderIcon panelHeaderIconRed"/>
-								<Title text="Top Risk Areas" level="H4" class="panelTitle sapUiSmallMarginBegin"/>
+					<VBox class="bottomPanel profileFullPanel panelCard">
+						<VBox class="profileSection">
+							<HBox alignItems="Center" class="panelHeader">
+								<core:Icon src="sap-icon://bar-chart" class="panelHeaderIcon panelHeaderIconGreen"/>
+								<Title text="Complexity Profile" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
 							</HBox>
-							<Link text="View all →" press=".onViewAllCriticalRisks" class="viewAllLink"/>
-						</HBox>
-						<List id="topRiskList" noDataText="No critical risks found" showSeparators="None" class="topRiskList " />
+							<VBox id="complexityBars" class="complexityBars"/>
+						</VBox>
+						<VBox class="profileSection tierProfileColumn">
+							<HBox alignItems="Center" class="panelHeader">
+								<core:Icon src="sap-icon://bar-chart" class="panelHeaderIcon panelHeaderIconGreen"/>
+								<Title text="Tier Profile" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
+							</HBox>
+							<VBox id="tierBars" class="complexityBars"/>
+						</VBox>
 					</VBox>
-
-					<!-- Complexity Profile -->
-					<VBox class="bottomPanel panelCard">
-						<HBox alignItems="Center" class="panelHeader">
-							<core:Icon src="sap-icon://bar-chart" class="panelHeaderIcon panelHeaderIconGreen"/>
-							<Title text="Complexity Profile" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
-						</HBox>
-						<VBox id="complexityBars" class="complexityBars"/>
-						<HBox alignItems="Center" class="panelHeader tierProfileHeader">
-							<core:Icon src="sap-icon://bar-chart" class="panelHeaderIcon panelHeaderIconGreen"/>
-							<Title text="Tier Profile" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
-						</HBox>
-						<VBox id="tierBars" class="complexityBars"/>
-					</VBox>
-
 				</HBox>
 
 			</VBox>
