@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@cap-js/sqlite": "^3",
+    "@sap/cds-dk": "^10",
     "@ui5/cli": "^4.0.66",
     "@ui5/project": "^4.0.17",
     "@ui5/server": "^4.0.16"
