@@ -3,36 +3,51 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
-    "@cap-js/hana": "^3",
-    "@sap/cds": "^10",
+    "@cap-js-community/odata-v2-adapter": "^1.16.3",
+    "@cap-js/hana": "^3.2.0",
+    "@sap/cds": "^10.2.2",
+    "@sap/cds-dk": "^10.2.1",
+    "@sap/cds-odata-v2-adapter-proxy": "^1.9.21",
+    "@sap/hana-client": "^2.30.32",
     "@sap/xssec": "^4",
+    "cfenv": "^1.2.7",
+    "hdb": "^2.30.1",
     "multer": "^2.3.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "@cap-js/sqlite": "^3",
-    "@sap/cds-dk": "^10",
-    "@ui5/cli": "^4.0.66",
+    "@ui5/cli": "^4.1.0",
     "@ui5/project": "^4.0.17",
     "@ui5/server": "^4.0.16"
   },
   "scripts": {
     "setup:ui5": "node node_modules/@ui5/cli/bin/ui5.cjs tree",
-    "start": "cds-serve"
+    "start": "cds-serve",
+    "watch-zbudel109r2": "cds watch --open jnj.com.zbudel109r2/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "undeploy": "cf undeploy zbudel109r2 --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/archive.mtar --retries 1"
   },
   "private": true,
   "cds": {
-    "server": {
-      "body_parser": {
-        "limit": "10mb"
-      }
-    },
     "requires": {
-      "auth": "dummy",
-      "[production]": {
-        "db": "hana",
-        "auth": "xsuaa"
-      }
+      "db": {
+        "kind": "hana"
+      },
+      "uaa": {
+        "kind": "xsuaa"
+      },
+      "auth": "mocked"
+    },
+    "hana": {
+      "deploy-format": "hdbtable"
     }
-  }
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/jnj.com.heatmap.dashboard",
+    "app/jnj.com.heatmap.risklist"
+  ]
 }

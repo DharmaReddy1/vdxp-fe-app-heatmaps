@@ -1,56 +1,177 @@
 _schema-version: 3.3.0
 ID: vdxp-fe-app-heatmap
+description: HeatMap Report
 version: 1.0.0
-description: "A simple CAP project."
+modules:
+- name: vdxp-fe-app-heatmap-srv
+  type: nodejs
+  path: gen/srv
+  requires:
+  - name: uaa_vdxp-fe-app-heatmap
+  - name: vdxp-fe-app-heatmap-db
+  - name: connectivity
+  - name: vdxp-fe-app-heatmap-destination-service
+  - name: app_log_service
+  - name: cloud-logging-service
+  - name: dynatraceservice
+  - name: jjcc_time_autoscaler
+    parameters:
+      path: ./autoscaler.json
+  provides:
+  - name: srv-api
+    properties:
+      srv-url: ${default-url}
+  parameters:
+    memory: 2048MB
+  build-parameters:
+    builder: npm-ci
+    ignore: [ "node_modules/" ]
+- name: vdxp-fe-app-heatmap-db-deployer
+  type: hdb
+  path: gen/db
+  requires:
+  - name: vdxp-fe-app-heatmap-db
+  parameters:
+    buildpack: nodejs_buildpack
+- name: vdxp-fe-app-heatmap-destination-content
+  type: com.sap.application.content
+  path: ..
+  requires:
+  - name: vdxp-fe-app-heatmap-destination-service
+    parameters:
+      content-target: true
+  - name: vdxp-fe-app-heatmap_html_repo_host
+    parameters:
+      service-key:
+        name: vdxp-fe-app-heatmap_html_repo_host-key
+  - name: uaa_vdxp-fe-app-heatmap
+    parameters:
+      service-key:
+        name: uaa_vdxp-fe-app-heatmap-key
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: vdxp-fe-app-heatmap_html_repo_host
+          ServiceInstanceName: vdxp-fe-app-heatmap-html5-app-host-service
+          ServiceKeyName: vdxp-fe-app-heatmap_html_repo_host-key
+          sap.cloud.service: vdxp-fe-app-heatmap
+        - Authentication: OAuth2UserTokenExchange
+          Name: vdxp-fe-app-heatmap_uaa_vdxp-fe-app-heatmap
+          ServiceInstanceName: vdxp-fe-app-heatmap-xsuaa-service
+          ServiceKeyName: uaa_vdxp-fe-app-heatmap-key
+          sap.cloud.service: vdxp-fe-app-heatmap
+        existing_destinations_policy: ignore
+  build-parameters:
+    no-source: true
+- name: vdxp-fe-app-heatmap-app-content
+  type: com.sap.application.content
+  path: .
+  requires:
+  - name: vdxp-fe-app-heatmap_html_repo_host
+    parameters:
+      content-target: true
+  build-parameters:
+    build-result: resources
+    requires:
+    - artifacts:
+      - jnjcomheatmapdashboard.zip
+      name: jnjcomheatmapdashboard
+      target-path: resources/
+    - artifacts:
+      - jnjcomheatmaprisklist.zip
+      name: jnjcomheatmaprisklist
+      target-path: resources/
+- name: jnjcomheatmapdashboard
+  type: html5
+  path: app/jnj.com.heatmap.dashboard
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build
+    supported-platforms: []
+- name: jnjcomheatmaprisklist
+  type: html5
+  path: app/jnj.com.heatmap.risklist
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build
+    supported-platforms: []
+resources:
+- name: jjcc_time_autoscaler
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: autoscaler
+    service-plan: standard
+- name: cloud-logging-service
+  type: org.cloudfoundry.user-provided-service
+- name: dynatraceservice
+  type: org.cloudfoundry.user-provided-service
+- name: vdxp-fe-app-heatmap-db
+  type: com.sap.xs.hdi-container
+  parameters:
+    service: hana
+    service-plan: hdi-shared
+- name: connectivity
+  type: org.cloudfoundry.managed-service
+  parameters:    
+    service: connectivity
+    service-plan: lite
+- name: app_log_service
+  type: org.cloudfoundry.existing-service
+- name: vdxp-fe-app-heatmap-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      init_data:
+        instance:
+          destinations:
+          - Authentication: NoAuthentication
+            HTML5.DynamicDestination: true
+            HTML5.ForwardAuthToken: true
+            Name: vdxp-fe-app-heatmap-srv-api
+            ProxyType: Internet
+            Type: HTTP
+            URL: ~{srv-api/srv-url}
+            webIDEAdditionalData: full_url
+            webIDEEnabled: true
+            webIDEUsage: odata_gen
+          - Authentication: NoAuthentication
+            Name: ui5
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://ui5.sap.com
+          existing_destinations_policy: update
+      version: 1.0.0
+    service: destination
+    service-name: vdxp-fe-app-heatmap-destination-service
+    service-plan: lite
+  requires:
+  - name: srv-api
+- name: vdxp-fe-app-heatmap_html_repo_host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: vdxp-fe-app-heatmap-html5-app-host-service
+    service-plan: app-host
+- name: uaa_vdxp-fe-app-heatmap
+  type: org.cloudfoundry.managed-service
+  parameters:
+    path: ./xs-security.json
+    service: xsuaa
+    service-name: vdxp-fe-app-heatmap-xsuaa-service
+    service-plan: application
 parameters:
+  deploy_mode: html5-repo
   enable-parallel-deployments: true
 build-parameters:
   before-all:
-    - builder: custom
-      commands:
-        - npm ci
-        - npx cds build --production
-modules:
-  - name: vdxp-fe-app-heatmap-srv
-    type: nodejs
-    path: gen/srv
-    parameters:
-      instances: 1
-      buildpack: nodejs_buildpack
-    build-parameters:
-      builder: npm-ci
-    provides:
-      - name: srv-api # required by consumers of CAP services (e.g. approuter)
-        properties:
-          srv-url: ${default-url}
-    requires:
-      - name: vdxp-fe-app-heatmap-auth
-      - name: vdxp-fe-app-heatmap-db
-
-  - name: vdxp-fe-app-heatmap-db-deployer
-    type: hdb
-    path: gen/db
-    parameters:
-      buildpack: nodejs_buildpack
-    requires:
-      - name: vdxp-fe-app-heatmap-db
-
-resources:
-  - name: vdxp-fe-app-heatmap-auth
-    type: org.cloudfoundry.managed-service
-    parameters:
-      service: xsuaa
-      service-plan: application
-      path: ./xs-security.json
-      config:
-        xsappname: vdxp-fe-app-heatmap-${org}-${space}
-        tenant-mode: dedicated
-        oauth2-configuration:
-          credential-types:
-            - "binding-secret"
-            - "x509"
-  - name: vdxp-fe-app-heatmap-db
-    type: com.sap.xs.hdi-container
-    parameters:
-      service: hana
-      service-plan: hdi-shared
+  - builder: custom
+    commands:
+    - npx cds build --production

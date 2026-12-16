@@ -1,0 +1,22 @@
+{
+   "instance_min_count": 2,
+   "instance_max_count": 4,
+   "scaling_rules": [
+       {
+           "metric_type": "cpuutil",
+           "breach_duration_secs": 60,
+           "threshold": 60,
+           "operator": ">=",
+           "cool_down_secs": 600,
+           "adjustment": "+1"
+       },
+       {
+           "metric_type": "cpuutil",
+           "breach_duration_secs": 60,
+           "threshold": 30,
+           "operator": "<=",
+           "cool_down_secs": 3600,
+           "adjustment": "-1"
+       }
+   ]
+}
