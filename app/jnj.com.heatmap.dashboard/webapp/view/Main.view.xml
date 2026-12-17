@@ -170,7 +170,7 @@
 						<HBox alignItems="Center">
 							<core:Icon src="sap-icon://heat-stacked" class="panelHeaderIcon"/>
 							<VBox class="sapUiTinyMarginBegin">
-								<Title text="RICEFW Type &amp; Priority Heat Map" level="H4" class="panelTitle"/>
+								<Title text="RICEFW Type &amp; Priority Heat Map ({dashboard>/heatmapCount})" level="H4" class="panelTitle"/>
 								<Text text="Click a cell to filter · Rows and columns show the workbook's RICEFW types and priorities" class="panelSubtitle"/>
 							</VBox>
 						</HBox>
@@ -214,7 +214,7 @@
 				<VBox class="distributionPanel panelCard">
 					<HBox alignItems="Center" class="panelHeader">
 						<core:Icon src="sap-icon://donutTitle" class="panelHeaderIcon"/>
-						<Title text="Risk Distribution" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
+						<Title text="Risk Distribution ({dashboard>/distributionCount})" level="H4" class="panelTitle sapUiTinyMarginBegin"/>
 					</HBox>
 					<HBox width="100%" height="259px" fitContainer="true" alignItems="Center">
 						<VBox width="62%">

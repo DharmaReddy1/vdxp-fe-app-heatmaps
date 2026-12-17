@@ -53,7 +53,9 @@ sap.ui.define([
 			var oDashModel = new JSONModel({
 				greeting: greeting,
 				lastRefreshed: "Refreshing...",
-				totalRICEFs: "--",
+				totalRICEFs: '--',
+				heatmapCount: '--',
+				distributionCount: '--',
 				ricefRecordCount: 0,
 				tier1Objects: "--",
 				immediateAction: "--",
@@ -159,19 +161,11 @@ sap.ui.define([
 			if (aFilters.length) { oList.filter(aFilters); }
 			oList.requestContexts(0, 9999).then(function (aCtx) {
 				var aRisks = aCtx.map(function(c){ return c.getObject(); });
-				// Aggregate client-side
-				var agg = {};
-				aRisks.forEach(function(r) {
-
-					var ricefwType = r.ricefwType || "(blank)";
-					r.priority = r.priority || "(blank)";
-					var key = JSON.stringify([ricefwType, r.priority]);
-					if (!agg[key]) {
-						agg[key] = { ricefwType: ricefwType, priority: r.priority, count: 0 };
-					}
-					agg[key].count++;
+				var result = _countRicefws(aRisks, function (risk) {
+					return { ricefwType: risk.ricefwType || "(blank)", priority: risk.priority || "(blank)" };
 				});
-				this._renderHeatmapTable(Object.values(agg));
+				this.getView().getModel("dashboard").setProperty("/heatmapCount", result.total);
+				this._renderHeatmapTable(result.items);
 			}.bind(this)).catch(function(e){ console.error("Heatmap fallback failed:", e); });
 		},
 
@@ -510,12 +504,11 @@ sap.ui.define([
 								return c.getObject();
 							});
 
-							var agg = {};
-
-							aRisks.forEach(function (r) {
-								var crit = _displayPriority(r) || "Unknown";
-								agg[crit] = (agg[crit] || 0) + 1;
+							var result = _countRicefws(aRisks, function (risk) {
+								return { criticality: _displayPriority(risk) || "Unknown" };
 							});
+							this.getView().getModel("dashboard").setProperty("/distributionCount", result.total);
+							var aData = result.items;
 
 							var order = {
 								Critical: 0,
@@ -525,13 +518,6 @@ sap.ui.define([
 								Low: 3,
 								Normal: 4
 							};
-
-							var aData = Object.keys(agg).map(function (k) {
-								return {
-									criticality: k,
-									count: agg[k]
-								};
-							});
 
 							aData.sort(function (a, b) {
 									return (order[a.criticality] ?? 99) -
@@ -561,6 +547,9 @@ sap.ui.define([
 				if (!this._donutPropertiesApplied) {
 					this._donutPropertiesApplied = true;
 					oViz.setVizProperties({
+				interaction: {
+					selectability: { mode: "SINGLE" }
+				},
 				tooltip: {
 					visible: true
 				},
@@ -890,6 +879,17 @@ sap.ui.define([
 	});
 
 	// ─── Private helpers (module-level) ───────────────────────────────────────
+	function _countRicefws(risks, dimensions) {
+		var groups = new Map();
+		risks.forEach(function (risk) {
+			var item = dimensions(risk);
+			var key = JSON.stringify(item);
+			if (!groups.has(key)) { groups.set(key, Object.assign(item, { count: 0 })); }
+			groups.get(key).count++;
+		});
+		return { total: risks.length, items: Array.from(groups.values()) };
+	}
+
 	function _displayPriority(risk) {
 		var value = String(risk.priority || risk.criticality || "").trim();
 		var canonical = { "very high": "Very High", critical: "Critical", high: "High", medium: "Medium", low: "Low", normal: "Normal" };
